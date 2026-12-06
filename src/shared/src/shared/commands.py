@@ -17,8 +17,15 @@ class SendMap(Command):
 @dataclass
 class CreateObject(Command):
     obj_data: list[int]
-    correlation_id: str
     action: str = "create_object"
+
+@dataclass
+class YourID(Command):
+    """
+    Let the client know which player id he should control.
+    """
+    id: int
+    action: str = "your_id"
 
 @dataclass
 class CreateObjects(Command):
@@ -74,7 +81,6 @@ class ServerError(Command):
 @dataclass
 class Login(Command):
     team: int
-    correlation_id: str
     action: str = "login"
 
 @dataclass
