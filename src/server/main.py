@@ -1,21 +1,19 @@
 #!/usr/bin/env python3
 
 import asyncio
+import importlib.util
 import logging
 
-from src.server import ServerHandler
 from src.tui import Tui
 
 logger = logging.getLogger()
 
+def check_websockets() -> bool:
+    return importlib.util.find_spec("websockets") != None
 
 async def run_server():
-    # start the server
-    sh = ServerHandler()
-    asyncio.create_task(sh.run())
     # start the frontend
-    app = Tui(sh)
-    # run Textual within the EXISTING event loop
+    app = Tui()
     await app.run_async()
 
 if __name__ == "__main__":
