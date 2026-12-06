@@ -28,7 +28,7 @@ class GameHandlerTest(TestCase):
         self.gh = GameHandler(self.server)
 
     def test_receive_login(self):
-        new_player_uid = self.gh.login(self.client, Team.BLUE)
+        new_player_uid = self.gh.login(self.client, self.DUMMY_PLAYER_ID, Team.BLUE)
 
         # receive map
         self.assertIsInstance(self.client.send_message.call_args_list[0][0][0], SendMap)
