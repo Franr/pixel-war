@@ -21,6 +21,14 @@ class CreateObject(Command):
     action: str = "create_object"
 
 @dataclass
+class YourID(Command):
+    """
+    Let the client know which player id he should control.
+    """
+    id: int
+    action: str = "your_id"
+
+@dataclass
 class CreateObjects(Command):
     objs_data: list[list[int]]
     action: str = "create_objects"
@@ -74,7 +82,6 @@ class ServerError(Command):
 @dataclass
 class Login(Command):
     team: int
-    correlation_id: str
     action: str = "login"
 
 @dataclass

@@ -10,6 +10,7 @@ from shared.commands import (
     PlayerShoot,
     SendMap,
     UpdateScore,
+    YourID,
 )
 from shared.constants import Direction, Team
 
@@ -27,16 +28,18 @@ class GameHandlerTest(TestCase):
         self.gh = GameHandler(self.server)
 
     def test_receive_login(self):
-        new_player_uid = self.gh.login(self.client, Team.BLUE, "correlation-token")
+        new_player_uid = self.gh.login(self.client, Team.BLUE)
 
         # receive map
         self.assertIsInstance(self.client.send_message.call_args_list[0][0][0], SendMap)
         # receive new player
         self.assertIsInstance(self.server.broadcast.call_args_list[0][0][0], CreateObject)
+        # receive who you are
+        self.assertIsInstance(self.client.send_message.call_args_list[1][0][0], YourID)
         # receive all other players
-        self.assertIsInstance(self.client.send_message.call_args_list[1][0][0], CreateObjects)
+        self.assertIsInstance(self.client.send_message.call_args_list[2][0][0], CreateObjects)
         # client receive score
-        self.assertIsInstance(self.client.send_message.call_args_list[2][0][0], UpdateScore)
+        self.assertIsInstance(self.client.send_message.call_args_list[3][0][0], UpdateScore)
 
         # player registered
         self.assertIn(new_player_uid, self.gh.peers.values())
@@ -79,7 +82,8 @@ class GameHandlerTest(TestCase):
 
         self.assertTrue(self.gh._die_callback(player.uid))
         self.assertIsInstance(self.server.broadcast.call_args_list[0][0][0], PlayerRevive)
-        self.assertIsInstance(self.server.broadcast.call_args_list[1][0][0], UpdateScore)
+        self.assertIsInstance(self.server.broadcast.call_args_list[1][0][0], MoveObject)
+        self.assertIsInstance(self.server.broadcast.call_args_list[2][0][0], UpdateScore)
 
     def test_restart_round(self):
         _, _, _, _ = create_player(Team.BLUE, self.gh.ch)

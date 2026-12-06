@@ -13,6 +13,7 @@ from shared.commands import (
     SendMap,
     ServerError,
     UpdateScore,
+    YourID,
 )
 from shared.constants import Team
 
@@ -70,7 +71,7 @@ class GameHandler:
     def broadcast(self, cmd: Command):
         self.server.broadcast(cmd)
 
-    def login(self, client: "BaseConnection", uid: int, team: int, correlation_id: str) -> int:
+    def login(self, client: "BaseConnection", uid: int,team: int) -> int:
         """
         Generate the player object and add it to the peer list.
         INVALID_UID_PLAYER is used as uid the first time,
@@ -88,7 +89,9 @@ class GameHandler:
             # map
             client.send_message(SendMap(sec_map=pw_map.array_map))
             # create new player on all the clients
-            self.broadcast(CreateObject(obj_data=player.get_data(), correlation_id=correlation_id))
+            self.broadcast(CreateObject(obj_data=player.get_data()))
+            # let the client know who he is
+            client.send_message(YourID(id=player.uid))
             # create all the players on the new client
             client.send_message(CreateObjects(objs_data=[p.get_data() for p in other_players]))
             # update the score
@@ -173,7 +176,7 @@ class GameHandler:
             return self.INVALID_UID_PLAYER
 
         # let all player knows
-        self.broadcast(CreateObject(obj_data=bot.get_data(), correlation_id="__BOT__"))
+        self.broadcast(CreateObject(obj_data=bot.get_data()))
         self.bots[team][bot.uid] = Bot(bot, self)
         logger.info(f"[AddBot] Bot for color {team} added.")
 
