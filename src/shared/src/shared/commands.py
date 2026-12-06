@@ -17,7 +17,6 @@ class SendMap(Command):
 @dataclass
 class CreateObject(Command):
     obj_data: list[int]
-    correlation_id: str
     action: str = "create_object"
 
 @dataclass
